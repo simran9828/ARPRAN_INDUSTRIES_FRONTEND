@@ -8,7 +8,7 @@ import {
 import { COMPANY_INFO } from '../data/stoneData';
 import CATALOG_DATA from '../data/catalog.json';
 import { ArpranLogo } from './ArpranLogo';
-import { useCMS } from '../context/CMSContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import { useAuth } from '../context/AuthContext';
 
 // 8 authentic natural stone collections requested
@@ -25,7 +25,7 @@ const BASE_COLLECTIONS = [
 ];
 
 export default function Navbar() {
-  const { settings } = useCMS();
+  const { settings } = useSiteContent();
   const { isAuthenticated, isAdmin } = useAuth();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -199,8 +199,9 @@ export default function Navbar() {
             {/* Global Search Button */}
             <button
               onClick={() => setIsSearchOpen(!isSearchOpen)}
+              aria-expanded={isSearchOpen}
               className="p-2 text-slate-200 hover:text-amber-400 hover:bg-white/10 rounded-full transition"
-              title="Search 250+ Stone Varieties"
+              title="Search 212 Catalog Products"
               aria-label="Search"
             >
               <Search className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -220,6 +221,7 @@ export default function Navbar() {
             {/* Mobile Hamburger Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-expanded={isMobileMenuOpen}
               className="lg:hidden p-2 text-white hover:text-amber-400 hover:bg-white/10 rounded-lg transition"
               aria-label="Toggle Menu"
             >
@@ -349,6 +351,7 @@ export default function Navbar() {
               <Search className="w-4 h-4 text-amber-400 shrink-0" />
               <input
                 type="text"
+                aria-label="Search all natural stone varieties"
                 autoFocus
                 placeholder="Search across all 250 stones (e.g. Alaska White, Makrana, Copper Veneer, Cobble, Bench)..."
                 value={searchQuery}
@@ -356,7 +359,7 @@ export default function Navbar() {
                 className="w-full bg-transparent text-sm text-white focus:outline-none placeholder-slate-400"
               />
               {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery('')} className="text-slate-400 hover:text-white">
+                <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="text-slate-400 hover:text-white">
                   <X className="w-4 h-4" />
                 </button>
               )}

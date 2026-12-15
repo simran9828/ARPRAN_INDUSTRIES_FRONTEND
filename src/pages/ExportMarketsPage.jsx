@@ -20,13 +20,6 @@ export default function ExportMarketsPage() {
         title="International Natural Stone Exports from India"
         description="Source granite, marble, sandstone, quartzite and stone veneer from India. Request a destination-specific export quotation for projects in Australia, Europe, Africa, Asia and New Zealand."
         canonicalPath="/international-exports"
-        alternateLanguages={Object.fromEntries([
-          ['x-default', 'https://arpranindustries.com/international-exports'],
-          ...EXPORT_MARKETS.filter((market) => LOCALIZED_EXPORT_COPY[market.slug]).map((market) => [
-            market.locale,
-            `https://arpranindustries.com/exports/${market.slug}`
-          ])
-        ])}
       />
 
       <section className="relative overflow-hidden bg-[#0B1528] px-4 py-16 text-white sm:px-6 lg:py-24">

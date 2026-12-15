@@ -16,6 +16,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Keep the full homepage DOM for search and accessibility while skipping
+   layout and paint work for sections well outside the current viewport. */
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   letter-spacing: -0.022em;

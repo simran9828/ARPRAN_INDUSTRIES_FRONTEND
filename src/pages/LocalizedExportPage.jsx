@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { ArrowRight, Globe2, MessageSquare, Ship } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { useCMS } from '../context/CMSContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import SEO from '../components/SEO';
 import NotFoundPage from '../components/NotFoundPage';
 import { EXPORT_MARKETS, LOCALIZED_EXPORT_COPY } from '../data/exportMarkets';
@@ -23,7 +23,7 @@ const LOCAL_COUNTRY_NAMES = {
 
 export default function LocalizedExportPage() {
   const { marketSlug } = useParams();
-  const { settings } = useCMS();
+  const { settings } = useSiteContent();
   const market = EXPORT_MARKETS.find((item) => item.slug === marketSlug);
   const copy = LOCALIZED_EXPORT_COPY[marketSlug];
 
@@ -38,21 +38,12 @@ export default function LocalizedExportPage() {
 
   const countryName = LOCAL_COUNTRY_NAMES[market.slug] || market.country;
   const whatsapp = (settings?.whatsapp || '919414068933').replace(/[^0-9]/g, '');
-  const alternates = Object.fromEntries([
-    ['x-default', 'https://arpranindustries.com/international-exports'],
-    ...EXPORT_MARKETS.filter((item) => LOCALIZED_EXPORT_COPY[item.slug]).map((item) => [
-      item.locale,
-      `https://arpranindustries.com/exports/${item.slug}`
-    ])
-  ]);
-
   return (
     <main className="bg-white text-slate-800">
       <SEO
         title={copy.title}
         description={copy.description}
         canonicalPath={`/exports/${market.slug}`}
-        alternateLanguages={alternates}
       />
 
       <section className="relative overflow-hidden bg-[#0B1528] px-4 py-16 text-white sm:px-6 lg:py-24">

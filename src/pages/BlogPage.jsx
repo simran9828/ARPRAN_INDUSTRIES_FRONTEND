@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, ArrowRight, BookOpen, Sparkles } from 'lucide-react';
 import SEO from '../components/SEO';
-import { useCMS } from '../context/CMSContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import { getImageUrl } from '../utils/imageUrl';
 
 const ALL_BLOGS = [
@@ -59,7 +59,7 @@ const ALL_BLOGS = [
 ];
 
 export default function BlogPage({ onOpenBlog }) {
-  const { blogs: cmsBlogs, pages } = useCMS();
+  const { blogs: cmsBlogs, pages } = useSiteContent();
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const blogPageData = pages?.blogs || pages?.blog;

@@ -1,9 +1,9 @@
 import React from 'react';
 import { COMPANY_INFO } from '../data/stoneData';
-import { useCMS } from '../context/CMSContext';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export default function WhatsAppButton() {
-  const { settings } = useCMS();
+  const { settings } = useSiteContent();
   const rawWa = settings?.whatsapp || COMPANY_INFO?.contact?.whatsapp || '919414068933';
   const waNumber = rawWa.replace(/[^0-9]/g, '');
   const waUrl = `https://wa.me/${waNumber}?text=Hello%20Arpran%20Industries,%20I%20would%20like%20to%20inquire%20about%20natural%20stone%20export.`;

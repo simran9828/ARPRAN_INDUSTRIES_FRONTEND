@@ -1,35 +1,12 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, Sparkles, Building, Package, Layers, Image as ImageIcon,
-  FileText, Calendar, Phone, Share2, Globe, Settings, KeyRound,
-  Database, LogOut, ExternalLink, Menu, X, ShieldCheck, Link2, PanelBottom
+  LogOut, ExternalLink, Menu, X, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ArpranLogo } from '../../components/ArpranLogo';
 
-// CMS Views
-import DashboardOverview from './DashboardOverview';
-import HomePageManager from './HomePageManager';
-import HeroManager from './HeroManager';
-import AboutManager from './AboutManager';
-import FinishesManager from './FinishesManager';
-import ServicePageManager from './ServicePageManager';
-import BlogManager from './BlogManager';
-import ProductManager from './ProductManager';
-import CategoryManager from './CategoryManager';
-import GalleryManager from './GalleryManager';
-import DocumentManager from './DocumentManager';
-import EventManager from './EventManager';
-import ContactManager from './ContactManager';
-import SocialManager from './SocialManager';
-import SEOManager from './SEOManager';
-import SiteSettingsManager from './SiteSettingsManager';
 import AdminProfile from './AdminProfile';
-import BackupManager from './BackupManager';
-import UrlManager from './UrlManager';
-import PageImagesManager from './PageImagesManager';
-import FooterManager from './FooterManager';
 
 export default function AdminLayout() {
   const location = useLocation();
@@ -39,10 +16,10 @@ export default function AdminLayout() {
 
   const getTabFromPath = () => {
     const parts = location.pathname.split('/').filter(Boolean);
-    if (parts.length >= 2 && parts[0] === 'admin') {
+    if (parts.length >= 2 && parts[0] === 'admin' && parts[1] === 'profile') {
       return parts[1];
     }
-    return 'dashboard';
+    return 'profile';
   };
 
   const [activeTab, setActiveTab] = useState(getTabFromPath);
@@ -56,7 +33,7 @@ export default function AdminLayout() {
 
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
-    navigate(tabId === 'dashboard' ? '/admin' : `/admin/${tabId}`);
+    navigate(`/admin/${tabId}`);
     setIsMobileSidebarOpen(false);
   };
 
@@ -65,102 +42,13 @@ export default function AdminLayout() {
     navigate('/admin/login', { replace: true });
   };
 
-  const navGroups = [
-    {
-      group: 'Overview',
-      items: [
-        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard }
-      ]
-    },
-    {
-      group: 'Website Pages & Content',
-      items: [
-        { id: 'home', label: 'Home Page Sections', icon: Sparkles },
-        { id: 'page-images', label: 'Page Images (Add/Edit)', icon: ImageIcon },
-        { id: 'hero', label: 'Hero Slides / Banners', icon: Sparkles },
-        { id: 'about', label: 'About Us & Heritage', icon: Building },
-        { id: 'services', label: 'Service / Category Pages', icon: Layers },
-        { id: 'finishes', label: 'Surface Finishes Page', icon: Layers },
-        { id: 'blogs', label: 'Architectural Articles', icon: FileText },
-        { id: 'footer', label: 'Footer Manager', icon: PanelBottom },
-        { id: 'contact', label: 'Contact & RFQ Page', icon: Phone },
-        { id: 'urls', label: 'Site URLs & Redirects', icon: Link2 }
-      ]
-    },
-    {
-      group: 'Catalog & Inventory',
-      items: [
-        { id: 'products', label: 'Stone Products', icon: Package },
-        { id: 'categories', label: 'Stone Categories', icon: Layers }
-      ]
-    },
-    {
-      group: 'Media & Documents',
-      items: [
-        { id: 'gallery', label: 'Media Gallery', icon: ImageIcon },
-        { id: 'documents', label: 'E-Catalogues & PDFs', icon: FileText },
-        { id: 'events', label: 'Exhibitions & Events', icon: Calendar }
-      ]
-    },
-    {
-      group: 'Settings & Security',
-      items: [
-        { id: 'profile', label: 'Admin Email & Password', icon: ShieldCheck },
-        { id: 'site_settings', label: 'Site Settings', icon: Settings },
-        { id: 'social', label: 'Social Media', icon: Share2 },
-        { id: 'seo', label: 'SEO Settings', icon: Globe },
-        { id: 'backup', label: 'Database Backup', icon: Database }
-      ]
-    }
-  ];
+  const navGroups = [{
+    group: 'Account',
+    items: [{ id: 'profile', label: 'Admin Email & Password', icon: ShieldCheck }]
+  }];
 
   const renderActiveView = () => {
-    switch (activeTab) {
-      case 'dashboard':
-        return <DashboardOverview onNavigateTab={(tab) => setActiveTab(tab)} />;
-      case 'home':
-        return <HomePageManager />;
-      case 'page-images':
-        return <PageImagesManager />;
-      case 'hero':
-        return <HeroManager />;
-      case 'about':
-        return <AboutManager />;
-      case 'services':
-        return <ServicePageManager />;
-      case 'finishes':
-        return <FinishesManager />;
-      case 'blogs':
-        return <BlogManager />;
-      case 'footer':
-        return <FooterManager />;
-      case 'products':
-        return <ProductManager />;
-      case 'categories':
-        return <CategoryManager />;
-      case 'gallery':
-        return <GalleryManager />;
-      case 'documents':
-        return <DocumentManager />;
-      case 'events':
-        return <EventManager />;
-      case 'contact':
-        return <ContactManager />;
-      case 'social':
-        return <SocialManager />;
-      case 'seo':
-        return <SEOManager />;
-      case 'site_settings':
-        return <SiteSettingsManager />;
-      case 'profile':
-        return <AdminProfile />;
-      case 'backup':
-        return <BackupManager />;
-      case 'urls':
-        return <UrlManager />;
-      default:
-        return <DashboardOverview onNavigateTab={(tab) => setActiveTab(tab)} />;
-    }
+    return <AdminProfile />;
   };
 
   return (
@@ -181,7 +69,7 @@ export default function AdminLayout() {
             <div className="flex items-center gap-2">
               <ArpranLogo light={true} className="h-8" />
               <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-blue-500/20 text-cyan-300 text-[10px] font-bold uppercase tracking-wider border border-blue-400/30">
-                CMS Panel
+                Admin Panel
               </span>
             </div>
           </div>

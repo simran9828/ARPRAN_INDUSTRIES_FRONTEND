@@ -16,12 +16,34 @@ ARPRAN_INDUSTRIES_FRONTEND-main/
 .env.test.local
 .env.production.local
 
+# Other local environment variants; keep sanitized examples trackable
+.env.*
+!.env.example
+!.env.*.example
+
+# Private keys and certificates
+id_rsa
+id_ed25519
+*.pem
+*.key
+*.p12
+*.pfx
+
 # Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+logs/
+*.log
+
+# Local caches and temporary files
+.cache/
+.vite/
+tmp/
+temp/
+*.tsbuildinfo
 
 # Editor & OS files
 .DS_Store

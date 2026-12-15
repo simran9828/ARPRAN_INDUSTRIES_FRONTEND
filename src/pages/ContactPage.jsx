@@ -6,11 +6,11 @@ import {
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/stoneData';
 import SEO from '../components/SEO';
-import { useCMS } from '../context/CMSContext';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export default function ContactPage() {
   const [searchParams] = useSearchParams();
-  const { settings, pages } = useCMS();
+  const { settings, pages } = useSiteContent();
   const contactPageData = pages?.contact;
   const content = contactPageData?.content || {};
   const headerBadge = content.header?.badge || "Direct Export Division";
@@ -249,10 +249,11 @@ export default function ContactPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
+                        <label htmlFor="contact-name" className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
                           Full Name *
                         </label>
                         <input
+                          id="contact-name"
                           required
                           type="text"
                           value={formData.name}
@@ -262,10 +263,11 @@ export default function ContactPage() {
                       </div>
 
                       <div>
-                        <label className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
+                        <label htmlFor="contact-email" className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
                           Official Email *
                         </label>
                         <input
+                          id="contact-email"
                           required
                           type="email"
                           value={formData.email}
@@ -277,10 +279,11 @@ export default function ContactPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
+                        <label htmlFor="contact-phone" className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
                           WhatsApp / Phone *
                         </label>
                         <input
+                          id="contact-phone"
                           required
                           type="tel"
                           value={formData.phone}
@@ -290,10 +293,11 @@ export default function ContactPage() {
                       </div>
 
                       <div>
-                        <label className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
+                        <label htmlFor="contact-country" className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
                           Destination Country / Port
                         </label>
                         <input
+                          id="contact-country"
                           type="text"
                           value={formData.country}
                           onChange={(e) => setFormData({ ...formData, country: e.target.value })}
@@ -304,10 +308,11 @@ export default function ContactPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
+                        <label htmlFor="contact-stone-category" className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
                           Stone Category
                         </label>
                         <select
+                          id="contact-stone-category"
                           value={formData.stoneCategory}
                           onChange={(e) => setFormData({ ...formData, stoneCategory: e.target.value })}
                           className="w-full bg-white border-2 border-blue-400 hover:border-blue-500 focus:border-[#0A4E9B] focus:ring-4 focus:ring-blue-100/70 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none transition-all shadow-xs cursor-pointer"
@@ -328,10 +333,11 @@ export default function ContactPage() {
                       </div>
 
                       <div>
-                        <label className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
+                        <label htmlFor="contact-thickness" className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
                           Thickness
                         </label>
                         <select
+                          id="contact-thickness"
                           value={formData.thickness}
                           onChange={(e) => setFormData({ ...formData, thickness: e.target.value })}
                           className="w-full bg-white border-2 border-blue-400 hover:border-blue-500 focus:border-[#0A4E9B] focus:ring-4 focus:ring-blue-100/70 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none transition-all shadow-xs cursor-pointer"
@@ -345,10 +351,11 @@ export default function ContactPage() {
                       </div>
 
                       <div>
-                        <label className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
+                        <label htmlFor="contact-finish" className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
                           Preferred Finish
                         </label>
                         <select
+                          id="contact-finish"
                           value={formData.finish}
                           onChange={(e) => setFormData({ ...formData, finish: e.target.value })}
                           className="w-full bg-white border-2 border-blue-400 hover:border-blue-500 focus:border-[#0A4E9B] focus:ring-4 focus:ring-blue-100/70 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none transition-all shadow-xs cursor-pointer"
@@ -364,10 +371,11 @@ export default function ContactPage() {
                     </div>
 
                     <div>
-                      <label className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
+                      <label htmlFor="contact-quantity" className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
                         Estimated Area / Volume (e.g. 500 sqm, 1 FCL Container, or 5 gangsaw slabs)
                       </label>
                       <input
+                        id="contact-quantity"
                         type="text"
                         value={formData.quantity}
                         onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
@@ -376,10 +384,11 @@ export default function ContactPage() {
                     </div>
 
                     <div>
-                      <label className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
+                      <label htmlFor="contact-message" className="text-[11px] uppercase tracking-wider text-slate-600 font-semibold block mb-1">
                         Project Description & Specific Stone Variety
                       </label>
                       <textarea
+                        id="contact-message"
                         rows={4}
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}

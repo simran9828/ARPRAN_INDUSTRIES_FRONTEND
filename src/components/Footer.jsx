@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Phone, Mail, MapPin, MessageSquare, Check, ShieldCheck,
@@ -6,13 +6,35 @@ import {
   Navigation
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/stoneData';
-import { useCMS } from '../context/CMSContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import { ArpranLogo } from './ArpranLogo';
 
 export default function Footer() {
-  const { settings, socialLinks, footerLinks } = useCMS();
+  const { settings, socialLinks, footerLinks } = useSiteContent();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSuccess, setNewsletterSuccess] = useState(false);
+  const mapFrameRef = useRef(null);
+  const [mapShouldLoad, setMapShouldLoad] = useState(false);
+
+  // Native iframe lazy loading can fetch Google Maps thousands of pixels before
+  // the footer is visible. Wait until the map is within 800px instead, so its
+  // third-party scripts do not compete with the initial page render.
+  useEffect(() => {
+    const mapFrame = mapFrameRef.current;
+    if (!mapFrame || mapShouldLoad) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setMapShouldLoad(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setMapShouldLoad(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '250px 0px' });
+    observer.observe(mapFrame);
+    return () => observer.disconnect();
+  }, [mapShouldLoad]);
 
   const defaultNavLinks = [
     { title: 'HOME', url: '/' },
@@ -151,13 +173,17 @@ export default function Footer() {
 
             {/* Compact Live Interactive Map Frame */}
             <div className="relative w-full h-28 sm:h-32 rounded-xl overflow-hidden border border-slate-700/60 shadow-inner bg-slate-950">
-              <iframe
-                title="Arpran Industries GPS Map"
-                src={mapEmbedUrl}
-                className="w-full h-full border-0 filter contrast-[1.05]"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+              <div ref={mapFrameRef} className="w-full h-full">
+                {mapShouldLoad && (
+                  <iframe
+                    title="Arpran Industries GPS Map"
+                    src={mapEmbedUrl}
+                    className="w-full h-full border-0 filter contrast-[1.05]"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                )}
+              </div>
             </div>
 
             <div className="flex items-center justify-between text-[10px] text-slate-400 px-1 pt-0.5">
@@ -244,6 +270,7 @@ export default function Footer() {
         <div className="max-w-md mx-auto">
           <form onSubmit={handleNewsletterSubmit} className="flex items-center rounded-full bg-slate-900/90 border border-slate-700/80 p-1 shadow-inner focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-400/20 transition">
             <input
+              aria-label="Work email for direct quarry updates"
               type="email"
               placeholder="Enter work email for direct quarry updates..."
               value={newsletterEmail}

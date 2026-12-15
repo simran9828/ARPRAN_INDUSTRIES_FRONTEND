@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GET_SERVICE_BY_SLUG, SERVICES_LIST } from '../src/data/servicesData.js';
 import { getRouteRobotsDirective, getServiceSlugForCatalogCategory, resolveLegacyProductServiceSlug, resolveUnmatchedRoute } from '../src/utils/seoRouting.js';
-import { findExactPageSeoRecord, getCanonicalUrl, getProductCategoryBreadcrumbs } from '../src/utils/seoMetadata.js';
+import { CATEGORY_SEO, findExactPageSeoRecord, getCanonicalUrl, getProductCategoryBreadcrumbs, withSiteName } from '../src/utils/seoMetadata.js';
 
 test('every configured product category resolves to a service', () => {
   for (const service of SERVICES_LIST) {
@@ -87,6 +87,17 @@ test('private routes stay noindex and public routes stay indexable', () => {
   for (const pathname of ['/', '/about', '/products', '/products/granite-series']) {
     assert.equal(getRouteRobotsDirective(pathname), 'index, follow');
   }
+  assert.equal(getRouteRobotsDirective('/international-exports'), 'index, follow');
+  for (const market of ['brazil', 'bulgaria', 'germany', 'italy', 'south-korea', 'latvia', 'lithuania', 'mongolia', 'hungary', 'poland', 'spain', 'thailand']) {
+    assert.equal(getRouteRobotsDirective(`/exports/${market}`), 'noindex, nofollow');
+  }
+});
+
+test('all nine category pages have unique concise metadata', () => {
+  assert.equal(Object.keys(CATEGORY_SEO).length, SERVICES_LIST.length);
+  const descriptions = Object.values(CATEGORY_SEO).map(({ description }) => description);
+  assert.equal(new Set(descriptions).size, descriptions.length);
+  assert.ok(descriptions.every((description) => description.length >= 100 && description.length <= 180));
 });
 
 test('unknown routes and unknown product slugs are noindex', () => {
@@ -137,6 +148,15 @@ test('product category breadcrumbs use the canonical business URLs', () => {
   assert.equal(getProductCategoryBreadcrumbs('/m55936911180', 'Unrelated page'), null);
 });
 
+test('SEO titles do not append an already-present short or legal brand name', () => {
+  assert.equal(withSiteName('Luxury Natural Stone Exporter', 'Arpran Industries Pvt. Ltd.'),
+    'Luxury Natural Stone Exporter | Arpran Industries Pvt. Ltd.');
+  assert.equal(withSiteName('Arpran Industries | Luxury Natural Stone Exporters', 'Arpran Industries Pvt. Ltd.'),
+    'Arpran Industries | Luxury Natural Stone Exporters');
+  assert.equal(withSiteName('Contact | ARPRAN INDUSTRIES', 'Arpran Industries Pvt. Ltd.'),
+    'Contact | ARPRAN INDUSTRIES');
+});
+
 test('sitemap URL list exactly matches the configured public canonical routes', () => {
   const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
@@ -146,7 +166,8 @@ test('sitemap URL list exactly matches the configured public canonical routes', 
     'https://arpranindustries.com/products',
     ...SERVICES_LIST.map((service) => `https://arpranindustries.com/products/${service.slug}`),
     'https://arpranindustries.com/blog',
-    'https://arpranindustries.com/contact'
+    'https://arpranindustries.com/contact',
+    'https://arpranindustries.com/international-exports',
   ];
 
   assert.ok(sitemap.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
@@ -154,4 +175,6 @@ test('sitemap URL list exactly matches the configured public canonical routes', 
   assert.deepEqual([...locations].sort(), expected.sort());
   assert.ok(locations.every((url) => new URL(url).origin === 'https://arpranindustries.com'));
   assert.ok(!locations.some((url) => /ledgestone|\/login|\/signup|\/dashboard|\/admin/i.test(url)));
+  assert.ok(!locations.includes('https://arpranindustries.com/contact-us/'), 'redirect aliases must stay out of the sitemap');
+  assert.ok(!locations.some((url) => url.includes('/exports/')), 'unreviewed localized export translations remain excluded until quality-checked');
 });

@@ -25,10 +25,31 @@ export function getAssetUrl(assetPath) {
   return cleanPath.startsWith('/uploads/') ? `${API_BASE_URL}${cleanPath}` : assetPath;
 }
 
-export function resolveCmsAssetUrls(value) {
-  if (Array.isArray(value)) return value.map(resolveCmsAssetUrls);
+export function resolveAssetUrls(value) {
+  // The static site content uses public frontend assets. Avoid a recursive
+  // clone of the full content tree in the common no-API deployment.
+  if (!API_BASE_URL || value == null) return value;
+  if (Array.isArray(value)) {
+    let resolved = null;
+    value.forEach((item, index) => {
+      const next = resolveAssetUrls(item);
+      if (next !== item) {
+        if (!resolved) resolved = value.slice();
+        resolved[index] = next;
+      }
+    });
+    return resolved || value;
+  }
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, resolveCmsAssetUrls(item)]));
+    let resolved = null;
+    Object.entries(value).forEach(([key, item]) => {
+      const next = resolveAssetUrls(item);
+      if (next !== item) {
+        if (!resolved) resolved = { ...value };
+        resolved[key] = next;
+      }
+    });
+    return resolved || value;
   }
   return typeof value === 'string' && value.startsWith('/uploads/') ? getAssetUrl(value) : value;
 }

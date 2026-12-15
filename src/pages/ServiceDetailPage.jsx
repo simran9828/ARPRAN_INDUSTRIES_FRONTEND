@@ -9,15 +9,16 @@ import { SERVICES_LIST, GET_SERVICE_BY_SLUG } from '../data/servicesData';
 import CATALOG_DATA from '../data/catalog.json';
 import { COMPANY_INFO } from '../data/stoneData';
 import SEO from '../components/SEO';
-import { useCMS } from '../context/CMSContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import PremiumQuoteCard from '../components/PremiumQuoteCard';
 import NotFoundPage from '../components/NotFoundPage';
 import { getImageUrl } from '../utils/imageUrl';
+import { getCategorySeo } from '../utils/seoMetadata';
 
 export default function ServiceDetailPage({ onOpenProduct, serviceSlugOverride }) {
   const { categorySlug, serviceSlug } = useParams();
   const navigate = useNavigate();
-  const { catalogMap, services: cmsServices } = useCMS();
+  const { catalogMap, services: cmsServices } = useSiteContent();
 
   // Find active category / service
   const activeSlug = serviceSlugOverride || categorySlug || serviceSlug;
@@ -104,7 +105,7 @@ export default function ServiceDetailPage({ onOpenProduct, serviceSlugOverride }
     <div className="bg-slate-50 min-h-screen text-slate-800">
       <SEO
         title={service.h1}
-        description={service.heroDescription}
+        description={getCategorySeo(`/products/${service.slug}`)?.description || service.heroDescription}
         keywords={`${service.title}, ${service.catalogCategory}, Indian stone export, ${service.h1}, Jaipur natural stone supplier`}
         canonicalPath={`/products/${service.slug}`}
       />
@@ -338,6 +339,28 @@ export default function ServiceDetailPage({ onOpenProduct, serviceSlugOverride }
         </div>
       </section>
 
+      {Array.isArray(service.relatedLinks) && service.relatedLinks.length > 0 && (
+        <section className="py-12 bg-slate-50 border-b border-slate-200" aria-labelledby="related-products-heading">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 id="related-products-heading" className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">
+              Related products and categories
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+              {service.relatedLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  className="block rounded-xl border border-slate-200 bg-white p-5 hover:border-[#0A4E9B] hover:shadow-sm transition"
+                >
+                  <h3 className="font-semibold text-slate-900">{item.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{item.description}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* =========================================================================
           4. SECTION: Product Images / Varieties Catalog for this Service
           ========================================================================= */}
@@ -440,7 +463,7 @@ export default function ServiceDetailPage({ onOpenProduct, serviceSlugOverride }
               to={service.content?.urls?.catalogUrl || '/products'}
               className="inline-flex items-center gap-2 px-7 py-3.5 bg-slate-900 hover:bg-[#0A4E9B] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-md"
             >
-              <span>{service.content?.urls?.catalogButtonText || 'Explore All 250+ Stone Varieties in Main Pavilion'}</span>
+              <span>{service.content?.urls?.catalogButtonText || 'Explore All 212 Catalog Products'}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
 
@@ -552,10 +575,11 @@ export default function ServiceDetailPage({ onOpenProduct, serviceSlugOverride }
                     {/* Row 1: Name & Phone */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        <label htmlFor="service-name" className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                           Full Name *
                         </label>
                         <input
+                          id="service-name"
                           type="text"
                           required
                           value={formData.name}
@@ -564,10 +588,11 @@ export default function ServiceDetailPage({ onOpenProduct, serviceSlugOverride }
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        <label htmlFor="service-phone" className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                           WhatsApp / Phone *
                         </label>
                         <input
+                          id="service-phone"
                           type="tel"
                           required
                           value={formData.phone}
@@ -580,10 +605,11 @@ export default function ServiceDetailPage({ onOpenProduct, serviceSlugOverride }
                     {/* Row 2: Email & Destination Port */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        <label htmlFor="service-email" className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                           Work Email *
                         </label>
                         <input
+                          id="service-email"
                           type="email"
                           required
                           value={formData.email}
@@ -592,10 +618,11 @@ export default function ServiceDetailPage({ onOpenProduct, serviceSlugOverride }
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        <label htmlFor="service-destination" className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                           Destination Port / City
                         </label>
                         <input
+                          id="service-destination"
                           type="text"
                           value={formData.destinationPort}
                           onChange={(e) => setFormData({ ...formData, destinationPort: e.target.value })}
@@ -606,10 +633,11 @@ export default function ServiceDetailPage({ onOpenProduct, serviceSlugOverride }
 
                     {/* Row 3: Volume & Specifications */}
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                      <label htmlFor="service-message" className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                         Specific Thickness, Finishes & Volume
                       </label>
                       <textarea
+                        id="service-message"
                         rows={2}
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}

@@ -2,11 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { X, CheckCircle2, MessageSquare, Download, ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
 import { COMPANY_INFO } from '../data/stoneData';
-import { useCMS } from '../context/CMSContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import { getImageUrl } from '../utils/imageUrl';
 
 export default function ProductModal({ product, onClose }) {
-  const { settings } = useCMS();
+  const { settings } = useSiteContent();
   if (!product) return null;
 
   const waRaw = settings?.whatsapp || COMPANY_INFO?.contact?.whatsapp || '919414068933';

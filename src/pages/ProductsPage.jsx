@@ -7,7 +7,7 @@ import {
 import CATALOG_DATA from '../data/catalog.json';
 import { COMPANY_INFO } from '../data/stoneData';
 import SEO from '../components/SEO';
-import { useCMS } from '../context/CMSContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import { getServiceSlugForCatalogCategory } from '../utils/seoRouting';
 import { getImageUrl } from '../utils/imageUrl';
 
@@ -22,12 +22,12 @@ const COLOR_SHADES = [
 ];
 
 export default function ProductsPage({ onOpenProduct }) {
-  const { catalogMap, pages, services: cmsServices } = useCMS();
+  const { catalogMap, pages, services: cmsServices } = useSiteContent();
   const productsPageData = pages?.products;
   const pageContent = productsPageData?.content || {};
   const headerBadge = pageContent.badge || "Architectural Stone Catalog";
   const headerTitle = productsPageData?.h1 || pageContent.h1 || "Comprehensive Architectural Stone Collections";
-  const headerSubtitle = productsPageData?.tagline || pageContent.tagline || "Over 250 hand-selected stone varieties spanning 12 distinct categories. Calibrated gangsaw slabs, dimensional tiles, and ultra-thin flexible veneers processed directly in Rajasthan.";
+  const headerSubtitle = productsPageData?.tagline || pageContent.tagline || "Explore 212 listed products across nine stone collections, including calibrated slabs, dimensional tiles and flexible stone veneers.";
 
   const [searchParams, setSearchParams] = useSearchParams();
   const currentCatalog = catalogMap || CATALOG_DATA;
@@ -117,7 +117,7 @@ export default function ProductsPage({ onOpenProduct }) {
     <div>
       <SEO
         title={`${searchTerm ? `Search: "${searchTerm}"` : activeTab} | Natural Stone Collections`}
-        description={`Explore ${activeTab} and 250+ architectural natural stones by ARPRAN Industries. Gangsaw granite slabs, Makrana white marble, flexible stone veneers, sandstone paving, and custom cut tiles from Jaipur quarries.`}
+        description={`Explore ${activeTab} in ARPRAN Industries' catalog of 212 listed products across nine stone collections. Ask about available varieties, finishes and export enquiries.`}
         keywords={`${activeTab}, Indian natural stone catalog, granite gangsaw slabs, marble varieties India, sandstone cladding, ARPRAN stones`}
         canonicalPath="/products"
       />
@@ -243,6 +243,7 @@ export default function ProductsPage({ onOpenProduct }) {
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
+                aria-label="Search stone name"
                 placeholder="Search stone name (e.g. Makrana, Galaxy)..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -251,6 +252,8 @@ export default function ProductsPage({ onOpenProduct }) {
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm('')}
+                  type="button"
+                  aria-label="Clear stone search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                 >
                   <X className="w-3.5 h-3.5" />

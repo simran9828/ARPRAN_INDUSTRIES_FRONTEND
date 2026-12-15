@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect, startTransition } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Sparkles, ChevronRight, ChevronLeft, MessageSquare, ShieldCheck, Box,
@@ -8,8 +8,8 @@ import {
 import { COMPANY_INFO } from '../data/stoneData';
 import CATALOG_DATA from '../data/catalog.json';
 import SEO from '../components/SEO';
-import { useCMS } from '../context/CMSContext';
-import { getImageUrl } from '../utils/imageUrl';
+import { useSiteContent } from '../context/SiteContentContext';
+import { getImageUrl, getResponsiveImageProps } from '../utils/imageUrl';
 
 // Bright Luxury Architectural Slides for Hero Section
 const HERO_SLIDES = [
@@ -44,12 +44,95 @@ const HERO_SLIDES = [
   }
 ];
 
-export default function HomePage({ onOpenProduct, onOpenBlog }) {
-  const { heroSlides, catalogMap, settings, pages, blogs: cmsBlogs } = useCMS();
+function HeroCarousel({ slides }) {
+  const activeSlides = slides?.length ? slides : HERO_SLIDES;
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
+  const currentSlide = activeSlides[currentHeroSlide % activeSlides.length] || activeSlides[0];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      startTransition(() => {
+        setCurrentHeroSlide((prev) => (prev + 1) % activeSlides.length);
+      });
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [activeSlides.length]);
+
+  return (
+    <section className="relative min-h-[440px] sm:min-h-[480px] lg:h-[520px] flex items-center overflow-hidden border-b border-slate-200 bg-slate-50">
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <div key={currentSlide.id || currentHeroSlide} className="absolute inset-0">
+          <img
+            src={getImageUrl(currentSlide.image)}
+            {...getResponsiveImageProps(currentSlide.image, '100vw')}
+            alt={currentSlide.tag || currentSlide.title || "Arpran Luxury Natural Stone"}
+            className="w-full h-full object-cover object-center"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+          <Link to={currentSlide.button_link || "/products"} className="absolute inset-0 z-10 cursor-pointer" aria-label={currentSlide.title || "Explore Natural Stones"} />
+        </div>
+      </div>
+      <button type="button" onClick={() => setCurrentHeroSlide((prev) => (prev - 1 + activeSlides.length) % activeSlides.length)} className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 hover:border-white/50 text-white flex items-center justify-center transition-all hover:scale-110 cursor-pointer group shadow-lg" aria-label="Previous Slide">
+        <ChevronLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
+      </button>
+      <button type="button" onClick={() => setCurrentHeroSlide((prev) => (prev + 1) % activeSlides.length)} className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 hover:border-white/50 text-white flex items-center justify-center transition-all hover:scale-110 cursor-pointer group shadow-lg" aria-label="Next Slide">
+        <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+      </button>
+    </section>
+  );
+}
+
+const CATEGORY_SHOWCASE_CONFIG = {
+  'Granite Series': { slug: 'granite-series', image: '/images/hero/granite-series-hero.jpg', specBadge: 'Multi-Wire Gangsaw Slabs', desc: 'Computerized diamond gangsaw slabs (20mm/30mm) in Black Galaxy, Viscon White & Tan Brown for commercial towers and countertops.' },
+  'Marble Series': { slug: 'marble-series', image: '/images/hero/marble-series-hero.jpg', specBadge: 'Makrana & Calcite Slabs', desc: 'Pristine Makrana white marble, Fantasy Brown, and exotic veined calcite slabs sliced with diamond gangsaw precision for luxury villas.' },
+  'Rough Blocks': { slug: 'rough-blocks', image: '/images/hero/rough-blocks-hero.jpg', specBadge: 'Quarry Monoliths (6-9 cbm)', desc: 'Direct quarry extraction rights, dressed 6-sided gangsaw blocks with ultrasonic crack inspection for international stone factories.' },
+  'Quartzite Series': { slug: 'quartzite-series', image: '/images/hero/quartzite-series-hero.jpg', specBadge: 'Mohs Hardness 7 Slabs', desc: 'Exotic crystalline metamorphic slabs (Silver Shine, Copper) with zero acid etching and diamond durability for focal feature walls.' },
+  'Sandstone Series': { slug: 'sandstone-series', image: '/images/hero/sandstone-series-hero.jpg', specBadge: 'CE Certified Paving', desc: 'Natural cleft Kandla Grey & Raj Green patio packs, sawn smooth paving slabs, and bullnose pool copings with R11 non-slip rating.' },
+  'Slate Stone': { slug: 'slate-stone', image: '/images/hero/slate-stone-hero.jpg', specBadge: 'Natural Cleft Tiles', desc: 'Foliated non-slip floor tiles, interlocking Z-cladding panels & rustic copper hearth stones with low water absorption.' },
+  'Stone Veneer': { slug: 'stone-veneer', image: '/images/hero/stone-veneer-hero.jpg', specBadge: 'Ultra-Thin 2mm Flexible', desc: 'Revolutionary real stone sheets with fiberglass flexibility for curved columns, lightweight ceilings, and translucent backlit bars.' },
+  'Limestone Series': { slug: 'limestone-series', image: '/images/hero/limestone-series-hero.jpg', specBadge: 'High-Traffic Architectural Limestone', desc: 'Premium Kadappa Black, Tandur & Jaisalmer limestones offering superior wear resistance and cool-foot properties for civic concourses.' },
+  'Landscaping & Furniture': { slug: 'landscaping-and-furniture', image: '/images/hero/bright-landscaping-paving.jpg', specBadge: 'Solid Carved Monoliths', desc: 'Hand-sculpted granite benches, tiered sandstone water fountains, planters, stepping stones, and radial cobblestones for civic parks.' }
+};
+
+function NearViewportImage({ src, srcSet, sizes, ...props }) {
+  const [image, setImage] = useState(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    if (!image || shouldLoad) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setShouldLoad(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShouldLoad(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '500px 0px' });
+    observer.observe(image);
+    return () => observer.disconnect();
+  }, [image, shouldLoad]);
+
+  return (
+    <img
+      ref={setImage}
+      src={shouldLoad ? src : undefined}
+      srcSet={shouldLoad ? srcSet : undefined}
+      sizes={sizes}
+      loading="lazy"
+      decoding="async"
+      {...props}
+    />
+  );
+}
+
+export default function HomePage({ onOpenProduct, onOpenBlog }) {
+  const { heroSlides, pages, blogs: cmsBlogs } = useSiteContent();
 
   const homeData = pages?.home?.content || {};
-  const heroCard = homeData.hero_card || {};
   const aboutPrev = homeData.about_preview || {};
   const collPrev = homeData.collections_preview || {};
   const finPrev = homeData.finishes_preview || {};
@@ -60,16 +143,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
   const bottomCtaLink = collPrev.bottom_cta_link || "/products";
   const aboutTrustStrip = aboutPrev.trust_strip || [];
 
-  const activeSlides = (heroSlides && heroSlides.length > 0) ? heroSlides : HERO_SLIDES;
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentHeroSlide((prev) => (prev + 1) % activeSlides.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [activeSlides.length]);
-
-  const rawCategories = Object.keys(catalogMap || CATALOG_DATA);
+  const rawCategories = Object.keys(CATALOG_DATA);
   const categories = rawCategories.filter(cat => {
     const lower = cat.toLowerCase();
     return (
@@ -79,19 +153,6 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
       !lower.includes('semi precious')
     );
   });
-  const currentSlide = activeSlides[currentHeroSlide % activeSlides.length] || activeSlides[0];
-  const subtagline = settings?.subtagline || COMPANY_INFO.subtagline;
-  const motto = heroCard.motto || settings?.motto || COMPANY_INFO.motto;
-  const heroDescription = currentSlide.description || heroCard.description || "Calibrated gangsaw granite slabs, pristine Makrana marble, quartzite, sandstone, slate, natural stone veneers, and handcrafted landscaping exported from India worldwide.";
-
-  // Dynamic metrics from CMS
-  const metrics = (heroCard.metrics || [
-    { value: "8", label: "Collections" },
-    { value: "200+", label: "Varieties" },
-    { value: "", label: "" },
-    { value: "Worldwide", label: "Export" }
-  ]).map(m => m.label?.toLowerCase().includes('collection') ? { ...m, value: String(categories.length || 8) } : m);
-
   // Dynamic hubs & pillars for about preview
   const rawHubs = aboutPrev.hubs || [
     { title: "Jaipur, India", subtitle: "Gangsaw Processing & Corporate HQ" }
@@ -142,7 +203,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
   const finishesItems = finPrev.items || [
     {
       title: "Polished Finish",
-      tag: "High Gloss (85° - 95°)",
+      tag: "High Gloss (85Â° - 95Â°)",
       image: "/images/finish-polished.jpg",
       description: "Diamond abrasive polishing lines produce a mirror-like high reflective luster that intensifies natural veining and rich mineral coloration.",
       category: "Flooring, Walls & Slabs",
@@ -194,58 +255,17 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
   return (
     <div>
       <SEO
-        title="Luxury Natural Stone, Granite & Marble Exporter"
-        description="Arpran Industries Pvt. Ltd. — Bringing Nature's Elegance to Life. Direct quarry supply of Indian Granite, Makrana White Marble, Sandstone, and Flexible Stone Veneer from Jaipur to international projects."
+        title="Natural Stone Supplier & Exporter in India | Arpran Industries"
+        description="Source granite, marble, sandstone and flexible stone veneer directly from Arpran Industries in Jaipur, India. Request an export quotation."
         keywords="Arpran Industries, natural stone supplier, Indian granite exporter, Makrana white marble, stone veneer Jaipur, architectural paving, gangsaw slabs"
         canonicalPath="/"
       />
 
       {/* 1. HERO SECTION - 100% Full-Bleed Ultra-HD Photographic Carousel */}
-      <section className="relative min-h-[440px] sm:min-h-[480px] lg:h-[520px] flex items-center overflow-hidden border-b border-slate-200 bg-slate-50">
-
-        {/* Background Auto-Slider - 100% Full-Bleed Ultra-HD Photographic Carousel */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <div key={currentSlide.id || currentHeroSlide} className="absolute inset-0">
-            <img
-              src={getImageUrl(currentSlide.image)}
-              alt={currentSlide.tag || currentSlide.title || "Arpran Luxury Natural Stone"}
-              className="w-full h-full object-cover object-center"
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-            />
-            <Link
-              to={currentSlide.button_link || "/products"}
-              className="absolute inset-0 z-10 cursor-pointer"
-              aria-label={currentSlide.title || "Explore Natural Stones"}
-            />
-          </div>
-        </div>
-
-        {/* Carousel Navigation - Previous Arrow */}
-        <button
-          type="button"
-          onClick={() => setCurrentHeroSlide((prev) => (prev - 1 + activeSlides.length) % activeSlides.length)}
-          className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 hover:border-white/50 text-white flex items-center justify-center transition-all hover:scale-110 cursor-pointer group shadow-lg"
-          aria-label="Previous Slide"
-        >
-          <ChevronLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
-        </button>
-
-        {/* Carousel Navigation - Next Arrow */}
-        <button
-          type="button"
-          onClick={() => setCurrentHeroSlide((prev) => (prev + 1) % activeSlides.length)}
-          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 hover:border-white/50 text-white flex items-center justify-center transition-all hover:scale-110 cursor-pointer group shadow-lg"
-          aria-label="Next Slide"
-        >
-          <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
-        </button>
-
-      </section>
+      <HeroCarousel slides={heroSlides} />
 
       {/* 2. ABOUT US PREVIEW SECTION: Ultra-Luxury Architectural Heritage Showcase */}
-      <section id="about" className="py-12 sm:py-16 bg-gradient-to-b from-[#F5F2EB] via-[#FAF7F0] to-[#EFEAE0] border-y border-[#E2D8C3] relative overflow-hidden">
+      <section id="about" className="below-fold-section py-12 sm:py-16 bg-gradient-to-b from-[#F5F2EB] via-[#FAF7F0] to-[#EFEAE0] border-y border-[#E2D8C3] relative overflow-hidden">
 
         {/* Subtle Ambient Architectural Lighting Background Accents */}
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-200/30 rounded-full blur-3xl pointer-events-none" />
@@ -315,7 +335,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
                 <div className="flex items-center gap-3 text-xs text-slate-600 font-semibold">
                   {aboutTrustStrip.map((item, idx) => (
                     <React.Fragment key={idx}>
-                      {idx > 0 && <span>•</span>}
+                      {idx > 0 && <span>â€¢</span>}
                       <span className="flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600" /> {item}
                       </span>
@@ -376,7 +396,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
       </section>
 
       {/* 3. 11 COLLECTIONS SHOWCASE PREVIEW: Official Architectural Stone Pavilion */}
-      <section className="py-12 sm:py-16 bg-slate-50 border-t border-slate-200">
+      <section className="below-fold-section py-12 sm:py-16 bg-slate-50 border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Official Section Header */}
@@ -419,70 +439,9 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
               'Limestone Series',
               'Landscaping & Furniture'
             ].map((catName) => {
-              const items = (catalogMap && catalogMap[catName]) || CATALOG_DATA[catName] || [];
-              const firstItem = items[0] || {};
-
-              // Curated official configuration for each of the categories matching user exact specification
-              const CATEGORY_SHOWCASE_CONFIG = {
-                'Granite Series': {
-                  slug: 'granite-series',
-                  image: '/images/hero/granite-series-hero.jpg',
-                  specBadge: 'Multi-Wire Gangsaw Slabs',
-                  desc: 'Computerized diamond gangsaw slabs (20mm/30mm) in Black Galaxy, Viscon White & Tan Brown for commercial towers and countertops.'
-                },
-                'Marble Series': {
-                  slug: 'marble-series',
-                  image: '/images/hero/marble-series-hero.jpg',
-                  specBadge: 'Makrana & Calcite Slabs',
-                  desc: 'Pristine Makrana white marble, Fantasy Brown, and exotic veined calcite slabs sliced with diamond gangsaw precision for luxury villas.'
-                },
-                'Rough Blocks': {
-                  slug: 'rough-blocks',
-                  image: '/images/hero/rough-blocks-hero.jpg',
-                  specBadge: 'Quarry Monoliths (6-9 cbm)',
-                  desc: 'Direct quarry extraction rights, dressed 6-sided gangsaw blocks with ultrasonic crack inspection for international stone factories.'
-                },
-                'Quartzite Series': {
-                  slug: 'quartzite-series',
-                  image: '/images/hero/quartzite-series-hero.jpg',
-                  specBadge: 'Mohs Hardness 7 Slabs',
-                  desc: 'Exotic crystalline metamorphic slabs (Silver Shine, Copper) with zero acid etching and diamond durability for focal feature walls.'
-                },
-                'Sandstone Series': {
-                  slug: 'sandstone-series',
-                  image: '/images/hero/sandstone-series-hero.jpg',
-                  specBadge: 'CE Certified Paving',
-                  desc: 'Natural cleft Kandla Grey & Raj Green patio packs, sawn smooth paving slabs, and bullnose pool copings with R11 non-slip rating.'
-                },
-                'Slate Stone': {
-                  slug: 'slate-stone',
-                  image: '/images/hero/slate-stone-hero.jpg',
-                  specBadge: 'Natural Cleft Tiles',
-                  desc: 'Foliated non-slip floor tiles, interlocking Z-cladding panels & rustic copper hearth stones with low water absorption.'
-                },
-                'Stone Veneer': {
-                  slug: 'stone-veneer',
-                  image: '/images/hero/stone-veneer-hero.jpg',
-                  specBadge: 'Ultra-Thin 2mm Flexible',
-                  desc: 'Revolutionary real stone sheets with fiberglass flexibility for curved columns, lightweight ceilings, and translucent backlit bars.'
-                },
-                'Limestone Series': {
-                  slug: 'limestone-series',
-                  image: '/images/hero/limestone-series-hero.jpg',
-                  specBadge: 'High-Traffic Architectural Limestone',
-                  desc: 'Premium Kadappa Black, Tandur & Jaisalmer limestones offering superior wear resistance and cool-foot properties for civic concourses.'
-                },
-                'Landscaping & Furniture': {
-                  slug: 'landscaping-and-furniture',
-                  image: '/images/hero/bright-landscaping-paving.jpg',
-                  specBadge: 'Solid Carved Monoliths',
-                  desc: 'Hand-sculpted granite benches, tiered sandstone water fountains, planters, stepping stones, and radial cobblestones for civic parks.'
-                }
-              };
-
               const config = (categoryCards && categoryCards[catName]) || CATEGORY_SHOWCASE_CONFIG[catName] || {
                 slug: catName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-                image: firstItem.image || '/images/hero/granite-series-hero.jpg',
+                image: CATALOG_DATA[catName]?.[0]?.image || '/images/hero/granite-series-hero.jpg',
                 specBadge: 'Architectural Stone',
                 desc: 'Export-grade certified natural stone processed to precision architectural project dimensions.'
               };
@@ -498,12 +457,11 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
                   <div>
                     {/* Fixed, Calibrated Image Container (100% Uniform Height & Alignment) */}
                     <div className="h-56 sm:h-60 w-full relative overflow-hidden bg-slate-900 shrink-0">
-                      <img
+                      <NearViewportImage
                         src={getImageUrl(config.image)}
+                        {...getResponsiveImageProps(config.image, '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw')}
                         alt={`${catName} - ARPRAN Industries`}
                         className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-                        loading="lazy"
-                        decoding="async"
                       />
                     </div>
 
@@ -547,7 +505,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
       </section>
 
       {/* 4. STONE FINISHES PREVIEW (Bright Luxury Edition) */}
-      <section className="py-12 sm:py-14 bg-slate-50 text-slate-800 border-t border-b border-slate-200/80">
+      <section className="below-fold-section py-12 sm:py-14 bg-slate-50 text-slate-800 border-t border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
@@ -574,12 +532,11 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
               >
                 <div>
                   <div className="h-52 w-full overflow-hidden bg-slate-100 relative">
-                    <img
+                    <NearViewportImage
                       src={getImageUrl(finish.image)}
+                      {...getResponsiveImageProps(finish.image, '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw')}
                       alt={finish.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                      decoding="async"
                     />
                     {finish.tag && (
                       <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-semibold uppercase tracking-wider shadow-sm">
@@ -602,7 +559,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
                   <span className="text-slate-500 font-normal">{finish.category || 'Architectural Stone'}</span>
                   <Link to={finish.link && finish.link !== '/finishes' ? finish.link : '/products'} className="text-[#B89047] hover:text-[#8E6C2E] flex items-center gap-1 group/link transition-colors font-bold">
                     <span>Learn More</span>
-                    <span className="group-hover/link:translate-x-1 transition-transform">›</span>
+                    <span className="group-hover/link:translate-x-1 transition-transform">â€º</span>
                   </Link>
                 </div>
               </div>
@@ -623,7 +580,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
       </section>
 
       {/* 5. WHY ARCHITECTS & BUILDERS CHOOSE ARPRAN & SAMPLE BOX */}
-      <section className="py-12 sm:py-16 bg-gradient-to-b from-[#FAFAF8] via-[#F6F4EE] to-[#EFECE3]/70 border-y border-stone-200/90 relative overflow-hidden">
+      <section className="below-fold-section py-12 sm:py-16 bg-gradient-to-b from-[#FAFAF8] via-[#F6F4EE] to-[#EFECE3]/70 border-y border-stone-200/90 relative overflow-hidden">
         {/* Luminous Ambient Architectural Glows */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[850px] h-[380px] bg-gradient-to-b from-[#B89047]/10 via-[#B89047]/[0.03] to-transparent rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -top-32 right-10 w-96 h-96 bg-amber-100/30 rounded-full blur-3xl pointer-events-none" />
@@ -660,9 +617,9 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
               {
                 num: "02",
                 title: "Zero-Deviation Gangsaw",
-                badge: "±1mm Tolerance",
+                badge: "Â±1mm Tolerance",
                 description: "Computerized diamond multi-wire gangsaws slice calibrated slabs to exact millimeter specs. Zero thickness deviation prevents uneven floor lips and ensures flush facade cladding.",
-                checkpoints: ["Calibrated 18mm / 20mm / 30mm", "Diamond Polish Up to 95° Gloss"]
+                checkpoints: ["Calibrated 18mm / 20mm / 30mm", "Diamond Polish Up to 95Â° Gloss"]
               },
               {
                 num: "03",
@@ -722,13 +679,13 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
           {(() => {
             const sampleBox = whyChoose.sample_box || {};
             const sampleBullets = sampleBox.bullets || [
-              "Real quarried slab cuts (150×150×20mm)",
+              "Real quarried slab cuts (150Ã—150Ã—20mm)",
               "Side-by-side surface finish comparison",
               "Physical ASTM / CE technical test reports",
               "Express international courier delivery"
             ];
             const sampleSwatches = sampleBox.swatches || [
-              { name: "Makrana White", tag: "High Gloss", subtitle: "Mirror Polish 90°+", image: "/images/finish-polished.jpg" },
+              { name: "Makrana White", tag: "High Gloss", subtitle: "Mirror Polish 90Â°+", image: "/images/finish-polished.jpg" },
               { name: "Black Galaxy", tag: "Non-Slip R11", subtitle: "Thermal Flamed", image: "/images/finish-flamed.jpg" },
               { name: "Kandla Grey", tag: "Velvet Matte", subtitle: "Satin Honed", image: "/images/finish-honed.jpg" },
               { name: "Tan Brown", tag: "Tactile", subtitle: "Leather Touch", image: "/images/blog-granite.jpg" }
@@ -751,7 +708,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
                     </h3>
 
                     <p className="text-sm sm:text-base text-slate-600 mt-2.5 leading-relaxed font-normal">
-                      {sampleBox.description || "Working on a luxury residential villa, commercial facade, hotel lobby, or landscaping development? Touch and evaluate our natural stone caliber in person. We dispatch bespoke 150×150mm tile specimens with your specified surface finishes (Polished, Flamed, Honed, Leather) directly to your studio."}
+                      {sampleBox.description || "Working on a luxury residential villa, commercial facade, hotel lobby, or landscaping development? Touch and evaluate our natural stone caliber in person. We dispatch bespoke 150Ã—150mm tile specimens with your specified surface finishes (Polished, Flamed, Honed, Leather) directly to your studio."}
                     </p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-5 pt-5 border-t border-stone-200 text-xs sm:text-sm text-slate-700">
@@ -792,7 +749,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
                           <Box className="w-4 h-4" />
                           {sampleBox.studio_kit_title || "ARPRAN Studio Kit"}
                         </span>
-                        <span className="text-stone-500">{sampleBox.studio_kit_subtitle || "Specimen Dimensions: 150×150mm"}</span>
+                        <span className="text-stone-500">{sampleBox.studio_kit_subtitle || "Specimen Dimensions: 150Ã—150mm"}</span>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3.5 my-5">
@@ -801,6 +758,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
                             <div className="h-24 w-full overflow-hidden relative">
                               <img
                                 src={getImageUrl(swatch.image)}
+                                {...getResponsiveImageProps(swatch.image, '(min-width: 640px) 25vw, 50vw')}
                                 alt={swatch.name}
                                 className="w-full h-full object-cover group/swatch:scale-110 transition-transform duration-500"
                                 loading="lazy"
@@ -834,7 +792,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
       </section>
 
       {/* 6. DYNAMIC BLOG & JOURNAL PREVIEW (Connected to CMS Tab 5) */}
-      <section className="py-12 sm:py-16 bg-white border-t border-slate-200">
+      <section className="below-fold-section py-12 sm:py-16 bg-white border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
@@ -871,6 +829,7 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
                   <div className="h-52 w-full overflow-hidden bg-slate-200 relative">
                     <img
                       src={getImageUrl(b.image)}
+                      {...getResponsiveImageProps(b.image, '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw')}
                       alt={b.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
@@ -908,3 +867,5 @@ export default function HomePage({ onOpenProduct, onOpenBlog }) {
     </div>
   );
 }
+
+

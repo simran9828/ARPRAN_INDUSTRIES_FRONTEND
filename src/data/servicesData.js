@@ -81,24 +81,24 @@ export const SERVICES_LIST = [
     id: "rough-blocks",
     slug: "rough-blocks",
     catalogCategory: "Rough Blocks",
-    title: "Natural Granite Rough Blocks Supplier & Exporter",
+    title: "Natural Granite Rough Blocks for Gangsaw Processing",
     heroImage: "/images/hero/rough-blocks-hero.jpg",
-    h1: "Natural Granite Rough Blocks Supplier & Exporter",
-    tagline: "Direct quarry sourcing for gangsaw boulders & monolithic raw blocks",
-    heroDescription: "Arpran Industries is a natural stone supplier and exporter from India, offering a diverse collection of granite, marble, sandstone, natural stone veneer sheets, and architectural stone products. We serve importers, architects, contractors, distributors, and designers with natural stone solutions for residential, commercial, and landscaping projects worldwide.",
+    h1: "Natural Granite Rough Blocks for Gangsaw and Cutter Processing",
+    tagline: "Rough boulders for gangsaw and cutter processing",
+    heroDescription: "Explore granite rough blocks for gangsaw and cutter processing. The service information covers block sizing, inspection and export details. Contact Arpran Industries to confirm currently available stone varieties, block dimensions and order details.",
     trustBadges: [
       "Direct Quarry Sourcing",
-      "Monolithic Density",
-      "Structural Integrity Inspection",
-      "Worldwide Vessel Freight"
+      "Gangsaw & Cutter Grade Boulders",
+      "Fissure & Crack Tested",
+      "Mundra Port, Gujarat"
     ],
     whatIs: {
-      title: "What Is Natural Architectural Stone?",
-      subtitle: "Versatile building material formed through geological processes over millions of years",
+      title: "Rough Blocks for Gangsaw and Cutter Processing",
+      subtitle: "Raw natural-stone boulders supplied for further processing",
       paragraphs: [
-        "Natural stone is a versatile building material formed through geological processes over millions of years. Granite, marble, sandstone, and slate each offer distinctive colours, textures, patterns, and physical characteristics that make them suitable for different architectural applications.",
-        "Granite is valued for its hardness, durability, and resistance to everyday wear, making it a popular choice for flooring, countertops, wall cladding, and commercial spaces. Marble brings elegance and distinctive veining to luxury interiors, while sandstone offers warm natural tones for facades, paving, landscaping, and outdoor design.",
-        "At Arpran Industries, we supply a diverse range of natural stone products for architectural, interior, exterior, and landscaping applications. From natural stone slabs and tiles to flexible stone veneer sheets and decorative stone articles, our collection supports projects ranging from contemporary interiors to large-scale commercial developments."
+        "Rough blocks are natural-stone boulders supplied before they are cut into slabs or other formats. The rough-block service record describes gangsaw and cutter-grade boulders for stone processing.",
+        "For a processing enquiry, share the stone variety, required block dimensions, intended saw or cutter, quantity and destination. These details help the team check whether currently available blocks match the buyer's requirements.",
+        "Block dimensions and stone availability can vary by lot. Confirm the current selection and the inspection and shipment details for the specific blocks before placing an order."
       ],
       specs: [
         { label: "Extraction Source", value: "Direct Leased Indian Quarries" },
@@ -108,47 +108,59 @@ export const SERVICES_LIST = [
       ]
     },
     whatWeProvide: {
-      title: "What We Provide: Natural Stone & Architectural Solutions",
-      subtitle: "From Natural Stone Selection to International Project Supply",
+      title: "Rough Block Sourcing, Processing Fit and Export Details",
+      subtitle: "Information to confirm when selecting a block lot",
       items: [
         {
-          title: "1. Granite Slabs & Tiles",
-          description: "We supply natural granite slabs and tiles for flooring, countertops, wall cladding, commercial interiors, and architectural projects. Available options depend on the selected variety and order requirements."
+          title: "Quarry sourcing",
+          description: "The current service record lists direct leased Indian quarries as the extraction source. Confirm the origin and available stone variety for the lot you are considering."
         },
         {
-          title: "2. Natural Marble Collection",
-          description: "Explore natural marble for luxury residential interiors, hotel spaces, decorative walls, flooring, and bespoke architectural applications."
+          title: "Block sizing and processing fit",
+          description: "The service information describes gangsaw and cutter-grade boulders. Share your equipment and required dimensions so the team can check suitability against current availability."
         },
         {
-          title: "3. Sandstone & Landscaping Stone",
-          description: "Our natural sandstone products are suitable for outdoor paving, garden pathways, landscape design, exterior cladding, and traditional or contemporary architectural projects."
+          title: "Inspection and export details",
+          description: "The service record lists fissure and crack testing and Mundra Port, Gujarat. Confirm the inspection details and shipment arrangements for the selected lot."
         }
       ]
     },
+    relatedLinks: [
+      {
+        href: "/products/granite-series",
+        title: "Explore Natural Granite Slabs",
+        description: "View the granite slab collection for projects requiring processed stone surfaces."
+      },
+      {
+        href: "/products",
+        title: "Browse All Stone Collections",
+        description: "Explore the existing catalog and its product categories."
+      }
+    ],
     faqs: [
       {
-        question: "What types of natural stone does Arpran Industries offer?",
-        answer: "Arpran Industries offers a range of natural stone products, including granite, marble, sandstone, natural stone veneer sheets, landscaping stone, and decorative stone articles. Product availability varies by collection."
+        question: "What are natural-stone rough blocks used for?",
+        answer: "Rough blocks are supplied before further cutting. The service information describes gangsaw and cutter-grade boulders for stone processing. Confirm that a specific block suits your equipment and requirements before ordering."
       },
       {
-        question: "What are natural stone slabs used for?",
-        answer: "Natural stone slabs are used for kitchen countertops, flooring, wall cladding, vanity tops, reception areas, commercial interiors, and selected architectural applications."
+        question: "Which stone varieties and block dimensions are available?",
+        answer: "Available varieties and dimensions depend on current block lots. Share your preferred stone and required dimensions with the team to confirm current options."
       },
       {
-        question: "Can I request custom sizes and finishes?",
-        answer: "Custom requirements can be discussed with our team. Share your preferred stone variety, dimensions, finish, quantity, and project details to confirm the available options."
+        question: "How do I check whether a block fits my gangsaw or cutter?",
+        answer: "Share your equipment type and required block dimensions. The team can confirm whether a currently available block is suitable; availability and fit must be checked for each lot."
       },
       {
-        question: "Does Arpran Industries export natural stone internationally?",
-        answer: "Arpran Industries serves international buyers with natural stone products from India. Contact our team to discuss your destination country, product selection, shipping requirements, and order details."
+        question: "What inspection information is available for rough blocks?",
+        answer: "The current service record lists fissure and crack testing. Ask the team to confirm the inspection details and any lot-specific documentation for the blocks you are considering."
       },
       {
-        question: "What is the difference between natural stone slabs and stone veneer sheets?",
-        answer: "Natural stone slabs are thicker, solid pieces of stone used for applications such as countertops, flooring, and cladding. Natural stone veneer sheets use a thin layer of real stone on a flexible backing, offering a lightweight alternative for selected wall and interior applications."
+        question: "Which export port is listed for rough blocks?",
+        answer: "The service record lists Mundra Port, Gujarat, India. Confirm the shipment route and arrangements for your destination and selected order."
       },
       {
-        question: "How can I request a quotation for natural stone products?",
-        answer: "Share your product type, preferred colour, required dimensions, finish, estimated quantity, and destination city or country. Our team can review your requirements and advise on availability and pricing."
+        question: "What details should I include in a rough-block quotation request?",
+        answer: "Include the stone variety, required block dimensions, intended gangsaw or cutter, quantity and destination. The team can then check current availability and quotation details."
       }
     ]
   },

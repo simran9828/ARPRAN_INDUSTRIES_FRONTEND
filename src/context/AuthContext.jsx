@@ -93,12 +93,12 @@ export function AuthProvider({ children }) {
     checkAuth();
   }, [token, authFetch]);
 
-  // User & Admin Signup handler
-  const signup = async (signupData, p2, p3, p4, p5, p6, p7, p8) => {
+  // Client account signup handler
+  const signup = async (signupData, p2, p3, p4, p5, p6) => {
     try {
       let payload;
       if (typeof signupData === 'object' && signupData !== null) {
-        payload = signupData;
+        payload = { ...signupData, role: 'user' };
       } else {
         payload = {
           email: signupData,
@@ -107,8 +107,7 @@ export function AuthProvider({ children }) {
           name: p4 || '',
           phone: p5 || '',
           company: p6 || '',
-          role: p7 || 'user',
-          adminSecret: p8 || ''
+          role: 'user'
         };
       }
 

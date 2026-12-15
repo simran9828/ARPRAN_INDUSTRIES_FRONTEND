@@ -4,20 +4,19 @@ import { useAuth } from '../context/AuthContext';
 import {
   UserPlus, Mail, Lock, Eye, EyeOff, CheckCircle2,
   AlertCircle, ArrowRight, Loader2, Sparkles, User, ShieldCheck,
-  Phone, Building2, KeyRound, Shield
+  Phone, Building2
 } from 'lucide-react';
 import { ArpranLogo } from '../components/ArpranLogo';
 import SEO from '../components/SEO';
 
 export default function SignupPage() {
-  const [role, setRole] = useState('user'); // 'user' | 'admin'
+  const role = 'user';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [company, setCompany] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [adminSecret, setAdminSecret] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
@@ -49,7 +48,6 @@ export default function SignupPage() {
     const cleanName = name.trim();
     const cleanPhone = phone.trim();
     const cleanCompany = company.trim();
-    const cleanSecret = adminSecret.trim();
 
     // 1. Basic validation
     if (!cleanEmail || !cleanPass || !cleanConfirm) {
@@ -85,23 +83,13 @@ export default function SignupPage() {
       phone: cleanPhone,
       company: cleanCompany,
       role,
-      adminSecret: cleanSecret
     });
     setLoading(false);
 
     if (result.success) {
-      const isRegisteredAdmin = role === 'admin' || result.user?.role === 'admin';
-      setSuccess(
-        isRegisteredAdmin
-          ? 'Admin account created and saved in database! Redirecting to CMS...'
-          : 'Account created successfully in database! Redirecting to your dashboard...'
-      );
+      setSuccess('Account created successfully in database! Redirecting to your dashboard...');
       setTimeout(() => {
-        if (isRegisteredAdmin) {
-          navigate('/admin', { replace: true });
-        } else {
-          navigate('/dashboard', { replace: true });
-        }
+        navigate('/dashboard', { replace: true });
       }, 1000);
     } else {
       setError(result.error || 'Failed to create account. Please check your credentials.');
@@ -112,7 +100,7 @@ export default function SignupPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-[#041738] to-slate-900 px-4 py-12 relative overflow-hidden">
       <SEO
         title="Sign Up & Account Registration | ARPRAN Industries"
-        description="Register an account directly with ARPRAN Industries for client project inquiries or CMS administration."
+        description="Register an account directly with ARPRAN Industries for client project inquiries."
       />
 
       {/* Ambient background glow */}
@@ -140,39 +128,6 @@ export default function SignupPage() {
 
         {/* Signup Card */}
         <div className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 p-6 sm:p-8">
-
-          {/* Account Role Selector */}
-          <div className="mb-5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-              Select Account Type
-            </label>
-            <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
-              <button
-                type="button"
-                onClick={() => setRole('user')}
-                className={`py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 ${
-                  role === 'user'
-                    ? 'bg-[#0A4E9B] text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-                }`}
-              >
-                <User className="w-3.5 h-3.5" />
-                <span>Client / Architect</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole('admin')}
-                className={`py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 ${
-                  role === 'admin'
-                    ? 'bg-amber-500 text-slate-950 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-                }`}
-              >
-                <Shield className="w-3.5 h-3.5" />
-                <span>Administrator (CMS)</span>
-              </button>
-            </div>
-          </div>
 
           {/* Error Notice */}
           {error && (
@@ -271,30 +226,6 @@ export default function SignupPage() {
               </div>
             </div>
 
-            {/* Admin Security Key (Only shown when Administrator role is selected) */}
-            {role === 'admin' && (
-              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
-                <label className="block text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
-                  Administrator Access Key
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-600">
-                    <KeyRound className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="password"
-                    value={adminSecret}
-                    onChange={(e) => setAdminSecret(e.target.value)}
-                    placeholder="Enter admin key (default: ARPRAN2026)"
-                    className="w-full pl-10 pr-4 py-2 bg-white border border-amber-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  />
-                </div>
-                <p className="text-[11px] text-amber-700 mt-1">
-                  Protects administrative CMS privileges. Default key: <span className="font-mono font-bold">ARPRAN2026</span>
-                </p>
-              </div>
-            )}
-
             {/* Password Field */}
             <div>
               <div className="flex items-center justify-between mb-1">
@@ -368,11 +299,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className={`w-full py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer ${
-                role === 'admin'
-                  ? 'bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-slate-950 shadow-amber-500/20 hover:from-amber-400 hover:to-amber-600'
-                  : 'bg-gradient-to-r from-[#0A4E9B] via-[#083E7A] to-[#041738] text-white shadow-blue-900/20 hover:from-[#083E7A] hover:to-[#020D20]'
-              }`}
+              className="w-full py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer bg-gradient-to-r from-[#0A4E9B] via-[#083E7A] to-[#041738] text-white shadow-blue-900/20 hover:from-[#083E7A] hover:to-[#020D20]"
             >
               {loading ? (
                 <>
@@ -382,7 +309,7 @@ export default function SignupPage() {
               ) : (
                 <>
                   <UserPlus className="w-4 h-4" />
-                  <span>Register {role === 'admin' ? 'Admin Account' : 'Account'}</span>
+                  <span>Register Account</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -396,14 +323,6 @@ export default function SignupPage() {
               <Link to="/login" className="font-bold text-[#0A4E9B] hover:text-[#073B75] hover:underline">
                 Sign In here
               </Link>
-              {role === 'admin' && (
-                <>
-                  {' '}or{' '}
-                  <Link to="/admin/login" className="font-bold text-amber-600 hover:text-amber-700 hover:underline">
-                    Admin CMS Login
-                  </Link>
-                </>
-              )}
             </p>
             <p className="text-[11px] text-slate-400">
               <Link to="/" className="hover:text-slate-600 transition">

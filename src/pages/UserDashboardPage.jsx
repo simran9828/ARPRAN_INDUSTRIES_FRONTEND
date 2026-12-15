@@ -90,7 +90,7 @@ export default function UserDashboardPage() {
             </h1>
 
             <p className="text-sm text-slate-300 leading-relaxed font-normal">
-              You are signed in to the ARPRAN Industries Architectural & Client Portal. From here you can inspect our live 250+ stone inventory, download certified technical specifications, and submit priority quarry export inquiries.
+              You are signed in to the ARPRAN Industries Architectural & Client Portal. From here you can review our catalog of 212 listed stone products, download technical specifications, and submit export inquiries.
             </p>
           </div>
         </div>
@@ -101,7 +101,7 @@ export default function UserDashboardPage() {
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#0A4E9B] flex items-center justify-center mb-4">
               <Layers className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-base">250+ Stone Varieties</h3>
+            <h3 className="font-bold text-slate-900 text-base">212 Catalog Products</h3>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
               Calibrated gangsaw granite, Makrana marble, quartzite, sandstone, and veneers.
             </p>

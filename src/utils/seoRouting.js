@@ -17,7 +17,7 @@ const LEGACY_PRODUCT_SERVICE_SLUGS = Object.freeze({
 });
 
 const PRIVATE_ROUTE_PATTERN = /^\/(?:admin|login|signup|dashboard)(?:\/|$)/i;
-const STATIC_PUBLIC_ROUTES = new Set(['/', '/about', '/products', '/finishes', '/blog', '/contact', '/services']);
+const STATIC_PUBLIC_ROUTES = new Set(['/', '/about', '/products', '/finishes', '/blog', '/contact', '/services', '/international-exports']);
 
 function normalizePathname(pathname = '') {
   const pathOnly = String(pathname).split(/[?#]/)[0].toLowerCase();

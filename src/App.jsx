@@ -9,7 +9,7 @@ const BlogModal = lazy(() => import('./components/BlogModal'));
 
 // Context Providers
 import { AuthProvider } from './context/AuthContext';
-import { CMSProvider, useCMS } from './context/CMSContext';
+import { SiteContentProvider, useSiteContent } from './context/SiteContentContext';
 
 // Pages
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -40,7 +40,7 @@ import { getRouteRobotsDirective, resolveUnmatchedRoute } from './utils/seoRouti
  */
 function DynamicRedirectOrHome() {
   const location = useLocation();
-  const cms = useCMS();
+  const cms = useSiteContent();
   const redirects = cms?.redirects || [];
 
   const route = resolveUnmatchedRoute(location.pathname, redirects);
@@ -98,7 +98,7 @@ function AppContent() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedBlog, setSelectedBlog] = useState(null);
   const location = useLocation();
-  const { services: cmsServices } = useCMS();
+  const { services: cmsServices } = useSiteContent();
 
   useEffect(() => {
     let robots = document.querySelector('meta[name="robots"]');
@@ -120,7 +120,7 @@ function AppContent() {
 
       {/* Routes */}
       <main className="flex-1">
-        <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading page"><span className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-[#0A4E9B]" /><span className="sr-only">Loading page…</span></div>}>
+        <Suspense fallback={<div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading page"><span className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-[#0A4E9B]" /><span className="sr-only">Loading page…</span></div>}>
         <Routes>
           {/* Public Website Routes */}
           <Route
@@ -270,10 +270,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <CMSProvider>
+        <SiteContentProvider>
           <ScrollToTop />
           <AppContent />
-        </CMSProvider>
+        </SiteContentProvider>
       </AuthProvider>
     </BrowserRouter>
   );

@@ -45,3 +45,19 @@ RewriteRule ^(.+)/$ https://arpranindustries.com/$1 [R=301,L,NE]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]
+
+# BEGIN ARPRAN HTML CACHE SAFETY
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm)$">
+    Header always set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
+# END ARPRAN HTML CACHE SAFETY
+
+# BEGIN ARPRAN STATIC CACHE
+<IfModule mod_headers.c>
+  <FilesMatch "\.(?:js|css|webp|avif|png|jpe?g|gif|svg|woff2?)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+# END ARPRAN STATIC CACHE

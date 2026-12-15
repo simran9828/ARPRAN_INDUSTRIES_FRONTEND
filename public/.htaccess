@@ -14,6 +14,11 @@ RewriteRule ^ - [G,L]
 # Search spam URLs are not part of the stone catalog or application routes.
 # Return 410 so crawlers can drop these permanently removed URLs.
 RewriteRule ^(?:m[0-9]{8,}|jp/[0-9]+\.html)/?$ - [G,L,NC]
+RewriteRule ^jp(?:/.*)?$ - [G,L,NC]
+
+# Confirmed invalid URLs from the deceptive-pages investigation.
+RewriteRule ^shopping/077000845/?$ - [G,L,NC]
+RewriteRule ^products/858a9a2907094/?$ - [G,L,NC]
 
 # Permanently move known public legacy stone URLs to their current category URLs.
 RewriteRule ^granite-stone/?$ /products/granite-series [R=301,L,NC]
@@ -29,10 +34,21 @@ RewriteRule ^services/?$ /products [R=301,L,NC]
 RewriteRule ^services/(granite-series|rough-blocks|quartzite-series|sandstone-series|slate-stone|stone-veneer|limestone-series|marble-series|landscaping-and-furniture)/?$ /products/$1 [R=301,L,NC]
 RewriteRule ^finishes/?$ /products [R=301,L,NC]
 
+# Preserve the legacy sitemap URL as a single permanent alias to Contact.
+RewriteRule ^contact-us/?$ /contact [R=301,L,NC]
+
 # Normalize trailing slashes on non-file URLs.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.+)/$ https://arpranindustries.com/$1 [R=301,L,NE]
+
+# Serve generated route-specific initial metadata while the React app hydrates.
+RewriteRule ^$ seo-pages/home.html [L]
+RewriteRule ^(?:about|products|blog|contact|international-exports)$ seo-pages/$0.html [L]
+RewriteRule ^products/(granite-series|rough-blocks|quartzite-series|sandstone-series|slate-stone|stone-veneer|limestone-series|marble-series|landscaping-and-furniture)$ seo-pages/products-$1.html [L]
+RewriteRule ^exports/(brazil|bulgaria|germany|italy|south-korea|latvia|lithuania|mongolia|hungary|poland|spain|thailand)$ seo-pages/exports-$1.html [L]
+RewriteRule ^(?:login|signup|dashboard)/?$ seo-pages/private.html [L]
+RewriteRule ^admin(?:/.*)?$ seo-pages/private.html [L]
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
@@ -45,3 +61,19 @@ RewriteRule ^(.+)/$ https://arpranindustries.com/$1 [R=301,L,NE]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]
+
+# BEGIN ARPRAN HTML CACHE SAFETY
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm)$">
+    Header always set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
+# END ARPRAN HTML CACHE SAFETY
+
+# BEGIN ARPRAN STATIC CACHE
+<IfModule mod_headers.c>
+  <FilesMatch "\.(?:js|css|webp|avif|png|jpe?g|gif|svg|woff2?)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+# END ARPRAN STATIC CACHE

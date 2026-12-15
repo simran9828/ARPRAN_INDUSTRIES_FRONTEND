@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
-import { useCMS } from '../context/CMSContext';
-import { findExactPageSeoRecord, getCanonicalUrl, getProductCategoryBreadcrumbs } from '../utils/seoMetadata';
+import { useSiteContent } from '../context/SiteContentContext';
+import { findExactPageSeoRecord, getCanonicalUrl, getProductCategoryBreadcrumbs, getCategorySeo, withSiteName } from '../utils/seoMetadata';
+
+const normalizeSeoText = (value) => typeof value === 'string'
+  ? value.replaceAll('â€”', '—')
+  : value;
 
 /**
  * Dynamic SEO Component
@@ -16,25 +20,23 @@ export default function SEO({
   ogImage,
   alternateLanguages = {}
 }) {
-  const { seoSettings, settings } = useCMS();
+  const { seoSettings, settings } = useSiteContent();
 
   useEffect(() => {
     // 1. Resolve Admin CMS SEO configuration for this page, if present
     const cmsSeo = findExactPageSeoRecord(seoSettings, canonicalPath);
 
-    const activeTitle = cmsSeo?.meta_title || title;
-    const activeDescription = cmsSeo?.meta_description || description;
+    const categorySeo = getCategorySeo(canonicalPath);
+    const activeTitle = cmsSeo?.meta_title || categorySeo?.title || title;
+    const activeDescription = normalizeSeoText(cmsSeo?.meta_description || categorySeo?.description || description);
     const activeKeywords = cmsSeo?.meta_keywords || keywords;
     const activeOgTitle = cmsSeo?.og_title || activeTitle;
-    const activeOgDescription = cmsSeo?.og_description || activeDescription;
-    const activeOgImage = cmsSeo?.og_image || ogImage || settings?.logo_url || `${window.location.origin}/logo.png`;
+    const activeOgDescription = normalizeSeoText(cmsSeo?.og_description || activeDescription);
+    const activeOgImage = cmsSeo?.og_image || ogImage || categorySeo?.ogImage || settings?.logo_url || `${window.location.origin}/logo.png`;
 
     const siteName = settings?.site_name || 'ARPRAN Industries';
     const baseTitle = `${siteName} | Premium Natural Stone, Granite & Marble`;
-    const titleWithSiteName = activeTitle?.toLowerCase().endsWith(`| ${siteName}`.toLowerCase())
-      ? activeTitle
-      : `${activeTitle} | ${siteName}`;
-    document.title = activeTitle ? titleWithSiteName : baseTitle;
+    document.title = activeTitle ? withSiteName(activeTitle, siteName) : baseTitle;
 
     // Helper to set or create meta tag
     const setMetaTag = (nameAttr, nameVal, content) => {
@@ -55,7 +57,7 @@ export default function SEO({
     }
     setMetaTag('name', 'author', `${siteName} Pvt. Ltd.`);
     // 3. Open Graph (Facebook, WhatsApp, LinkedIn)
-    setMetaTag('property', 'og:title', activeOgTitle ? `${activeOgTitle} | ${siteName}` : baseTitle);
+    setMetaTag('property', 'og:title', activeOgTitle ? withSiteName(activeOgTitle, siteName) : baseTitle);
     setMetaTag('property', 'og:description', activeOgDescription);
     setMetaTag('property', 'og:type', ogType);
     setMetaTag('property', 'og:site_name', siteName);
@@ -63,7 +65,7 @@ export default function SEO({
 
     // 4. Twitter Card
     setMetaTag('name', 'twitter:card', 'summary_large_image');
-    setMetaTag('name', 'twitter:title', activeOgTitle ? `${activeOgTitle} | ${siteName}` : baseTitle);
+    setMetaTag('name', 'twitter:title', activeOgTitle ? withSiteName(activeOgTitle, siteName) : baseTitle);
     setMetaTag('name', 'twitter:description', activeOgDescription);
     setMetaTag('name', 'twitter:image', activeOgImage);
 
@@ -75,12 +77,16 @@ export default function SEO({
 
     // 6. Canonical Link
     let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
+    if (canonicalPath) {
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute('href', getCanonicalUrl(canonicalPath, cmsSeo));
+    } else {
+      canonical?.remove();
     }
-    canonical.setAttribute('href', getCanonicalUrl(canonicalPath, cmsSeo));
 
     document.querySelectorAll('link[data-seo-alternate="true"]').forEach((el) => el.remove());
     Object.entries(alternateLanguages).forEach(([language, href]) => {
@@ -104,7 +110,8 @@ export default function SEO({
       }
       el.setAttribute('content', content);
     };
-    setPropertyTag('og:url', getCanonicalUrl(canonicalPath, cmsSeo));
+    if (canonicalPath) setPropertyTag('og:url', getCanonicalUrl(canonicalPath, cmsSeo));
+    else document.querySelector('meta[property="og:url"]')?.remove();
 
     const breadcrumbData = getProductCategoryBreadcrumbs(canonicalPath, activeTitle);
     let breadcrumbScript = document.getElementById('seo-breadcrumb-jsonld');
