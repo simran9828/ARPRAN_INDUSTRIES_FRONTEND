@@ -9,7 +9,6 @@ import { COMPANY_INFO } from '../data/stoneData';
 import CATALOG_DATA from '../data/catalog.json';
 import { ArpranLogo } from './ArpranLogo';
 import { useSiteContent } from '../context/SiteContentContext';
-import { useAuth } from '../context/AuthContext';
 
 // 8 authentic natural stone collections requested
 const BASE_COLLECTIONS = [
@@ -26,7 +25,6 @@ const BASE_COLLECTIONS = [
 
 export default function Navbar() {
   const { settings } = useSiteContent();
-  const { isAuthenticated, isAdmin } = useAuth();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isProductsDropdownOpen, setIsProductsDropdownOpen] = useState(false);

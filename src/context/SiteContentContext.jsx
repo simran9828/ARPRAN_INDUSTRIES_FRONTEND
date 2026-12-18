@@ -73,7 +73,6 @@ function buildSiteContent(source = null) {
     gallery: Array.isArray(content.gallery) ? content.gallery : [],
     socialLinks: Array.isArray(content.socialLinks) ? content.socialLinks : [],
     seoSettings: Array.isArray(content.seoSettings) ? content.seoSettings : [],
-    redirects: Array.isArray(content.redirects) ? content.redirects : [],
     pageImages: Array.isArray(content.pageImages) ? content.pageImages : [],
     footerLinks: Array.isArray(content.footerLinks) ? content.footerLinks : []
   };

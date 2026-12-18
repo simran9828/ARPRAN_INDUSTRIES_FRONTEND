@@ -90,16 +90,24 @@ export default function ContactPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const waText = [
+      '*New Stone RFQ from Website*',
+      `*Name:* ${formData.name}`,
+      `*Email:* ${formData.email}`,
+      `*Phone:* ${formData.phone}`,
+      `*Country/Port:* ${formData.country}`,
+      `*Stone Category:* ${formData.stoneCategory}`,
+      `*Quantity:* ${formData.quantity}`,
+      `*Thickness:* ${formData.thickness}`,
+      `*Finish:* ${formData.finish}`,
+      `*Message:* ${formData.message}`
+    ].join('\n');
+    const waNumber = whatsapp.replace(/[^0-9]/g, '');
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
+    const waWindow = window.open(waUrl, '_blank');
+    if (waWindow) waWindow.opener = null;
+    else window.location.assign(waUrl);
     setFormSubmitted(true);
-    // WhatsApp prefilled lead generation
-    const waText = `*New Stone RFQ from Website*%0A*Name:* ${encodeURIComponent(formData.name)}%0A*Email:* ${encodeURIComponent(formData.email)}%0A*Phone:* ${encodeURIComponent(formData.phone)}%0A*Country/Port:* ${encodeURIComponent(formData.country)}%0A*Stone Category:* ${encodeURIComponent(formData.stoneCategory)}%0A*Quantity:* ${encodeURIComponent(formData.quantity)}%0A*Thickness:* ${encodeURIComponent(formData.thickness)}%0A*Finish:* ${encodeURIComponent(formData.finish)}%0A*Message:* ${encodeURIComponent(formData.message)}`;
-
-    // Optional instant WhatsApp redirect
-    setTimeout(() => {
-      const waNumber = whatsapp.replace(/[^0-9]/g, '');
-      const waUrl = `https://wa.me/${waNumber}?text=${waText}`;
-      window.open(waUrl, '_blank');
-    }, 1200);
   };
 
   return (
@@ -232,10 +240,10 @@ export default function ContactPage() {
                       <CheckCircle2 className="w-7 h-7" />
                     </div>
                     <h4 className="text-lg font-serif font-bold text-emerald-900">
-                      Thank You! Quotation Request Sent
+                      Your WhatsApp Enquiry Is Ready
                     </h4>
                     <p className="text-xs text-emerald-800 max-w-md mx-auto leading-relaxed">
-                      Your inquiry has been received by Arpran Industries. We are opening WhatsApp to instantly link your specifications with our export manager.
+                      Your enquiry details are ready in WhatsApp. Review the message and press Send to contact Arpran Industries.
                     </p>
                     <button
                       onClick={() => setFormSubmitted(false)}

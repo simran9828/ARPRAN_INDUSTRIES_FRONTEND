@@ -5,6 +5,7 @@ import { withSiteName } from '../src/utils/seoMetadata.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const apacheRules = readFileSync(new URL('../public/.htaccess', import.meta.url), 'utf8');
+const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 const siteContent = JSON.parse(readFileSync(new URL('../src/data/siteContent.json', import.meta.url), 'utf8'));
 
@@ -50,10 +51,22 @@ test('product count metadata matches the current 212 product, nine category cata
 
 test('SEO redirects and spam 410 rules run before the SPA fallback without changing cache/security directives', () => {
   const contactAlias = apacheRules.indexOf('RewriteRule ^contact-us/?$ /contact [R=301,L,NC]');
+  const retiredPortalsGone = apacheRules.indexOf('RewriteRule ^(?:login|signup|dashboard|admin)(?:/.*)?$ - [G,L,NC]');
   const spaFallback = apacheRules.indexOf('RewriteRule ^ index.html [L]');
+  const unknownRouteGone = apacheRules.indexOf('RewriteRule !^(?:$|');
   assert.ok(contactAlias >= 0 && contactAlias < spaFallback);
+  assert.ok(retiredPortalsGone >= 0 && retiredPortalsGone < spaFallback);
+  assert.doesNotMatch(apacheRules, /seo-pages\/private\.html/);
+  assert.ok(unknownRouteGone >= 0 && unknownRouteGone < spaFallback);
+  assert.match(apacheRules, /unrelated or arbitrary paths become indexable SPA pages/i);
+  assert.match(apacheRules, /RewriteRule !\^\(\?:\$[\s\S]*\[G,L,NC\]/);
   assert.match(apacheRules, /shopping\/077000845\/\?\$ - \[G,L,NC\]/);
   assert.match(apacheRules, /products\/858a9a2907094\/\?\$ - \[G,L,NC\]/);
   assert.match(apacheRules, /Header always set X-Content-Type-Options "nosniff"/);
   assert.match(apacheRules, /Header set Cache-Control "public, max-age=604800"/);
+});
+
+test('public app no longer mounts CMS or account portals', () => {
+  assert.doesNotMatch(appSource, /AuthProvider|AdminLogin|AdminLayout|SignupPage|LoginPage|UserDashboardPage|ProtectedRoute/);
+  assert.doesNotMatch(appSource, /path=["']\/(?:admin|login|signup|dashboard)/);
 });

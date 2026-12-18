@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { MessageSquare, X, Send, Sparkles } from 'lucide-react';
+import { X, Send } from 'lucide-react';
 import { COMPANY_INFO } from '../data/stoneData';
 
-export default function ChatBot() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function ChatBot({ onClose }) {
   const [messages, setMessages] = useState([
     { sender: 'bot', text: 'Welcome to Arpran Industries! Looking for gangsaw granite slabs, Makrana white marble, or flexible stone veneers?' }
   ]);
@@ -38,8 +37,6 @@ export default function ChatBot() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
-      {isOpen ? (
         <div className="w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col h-[460px] animate-in slide-in-from-bottom-5 duration-200">
           {/* Header */}
           <div className="bg-gradient-to-r from-slate-950 via-[#0A4E9B] to-slate-950 text-white p-4 flex items-center justify-between">
@@ -55,7 +52,7 @@ export default function ChatBot() {
               </div>
             </div>
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={onClose}
               className="text-slate-300 hover:text-white p-1 rounded-lg"
             >
               <X className="w-5 h-5" />
@@ -112,16 +109,5 @@ export default function ChatBot() {
             </button>
           </form>
         </div>
-      ) : (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 px-4 py-3 bg-[#0A4E9B] hover:bg-[#073b77] text-white rounded-full shadow-2xl transition hover:scale-105 group border-2 border-white/40"
-          title="Chat with Arpran Stone Concierge"
-        >
-          <MessageSquare className="w-5 h-5 text-cyan-300" />
-          <span className="text-xs font-bold tracking-wider hidden sm:inline">Stone Inquiry</span>
-        </button>
-      )}
-    </div>
   );
 }

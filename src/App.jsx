@@ -3,12 +3,11 @@ import { BrowserRouter, Routes, Route, useLocation, Navigate, useParams } from '
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
-const ChatBot = lazy(() => import('./components/ChatBot'));
+import ChatBotLauncher from './components/ChatBotLauncher';
 const ProductModal = lazy(() => import('./components/ProductModal'));
 const BlogModal = lazy(() => import('./components/BlogModal'));
 
 // Context Providers
-import { AuthProvider } from './context/AuthContext';
 import { SiteContentProvider, useSiteContent } from './context/SiteContentContext';
 
 // Pages
@@ -21,37 +20,15 @@ const ExportMarketsPage = lazy(() => import('./pages/ExportMarketsPage'));
 const LocalizedExportPage = lazy(() => import('./pages/LocalizedExportPage'));
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
 
-// Admin CMS Pages & Route Guard
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
-const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
-import ProtectedRoute from './components/admin/ProtectedRoute';
-
-// Client Auth & Dashboard Pages
-const SignupPage = lazy(() => import('./pages/SignupPage'));
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const UserDashboardPage = lazy(() => import('./pages/UserDashboardPage'));
-import UserProtectedRoute from './components/UserProtectedRoute';
 import NotFoundPage from './components/NotFoundPage';
 import { getRouteRobotsDirective, resolveUnmatchedRoute } from './utils/seoRouting';
 
 /**
- * DynamicRedirectOrHome helper component
- * Matches incoming paths against active CMS redirect rules before showing a not-found page.
+ * Resolve known stone-category aliases before showing a not-found page.
  */
-function DynamicRedirectOrHome() {
+function LegacyStoneRouteOrNotFound() {
   const location = useLocation();
-  const cms = useSiteContent();
-  const redirects = cms?.redirects || [];
-
-  const route = resolveUnmatchedRoute(location.pathname, redirects);
-
-  if (route.type === 'cms-redirect') {
-    if (route.external) {
-      window.location.href = route.targetUrl;
-      return null;
-    }
-    return <Navigate to={route.targetUrl} replace />;
-  }
+  const route = resolveUnmatchedRoute(location.pathname);
 
   if (route.type === 'legacy-service') {
     return <ServiceDetailPage serviceSlugOverride={route.serviceSlug} />;
@@ -92,7 +69,7 @@ function ScrollToTop() {
 
 /**
  * AppContent Wrapper
- * Renders public header/footer only when outside of /admin routes
+ * Renders the public website shell and routes.
  */
 function AppContent() {
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -110,13 +87,11 @@ function AppContent() {
     robots.setAttribute('content', getRouteRobotsDirective(location.pathname, cmsServices));
   }, [location.pathname, cmsServices]);
 
-  const isAdminRoute = location.pathname.startsWith('/admin');
-
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-800 antialiased font-sans selection:bg-[#0A4E9B] selection:text-white">
 
-      {/* Universal Top Bar & Luxury Navbar (Only for public website) */}
-      {!isAdminRoute && <Navbar />}
+      {/* Public website navigation */}
+      <Navbar />
 
       {/* Routes */}
       <main className="flex-1">
@@ -185,51 +160,11 @@ function AppContent() {
             path="/services/:serviceSlug"
             element={<ServiceSlugRedirect />}
           />
-          {/* Client Authentication & Protected Portal Routes */}
-          <Route
-            path="/login"
-            element={<LoginPage />}
-          />
-          <Route
-            path="/signup"
-            element={<SignupPage />}
-          />
-          <Route
-            path="/dashboard"
-            element={
-              <UserProtectedRoute>
-                <UserDashboardPage />
-              </UserProtectedRoute>
-            }
-          />
-
-          {/* Secure Admin Portal Routes */}
-          <Route
-            path="/admin/login"
-            element={<AdminLogin />}
-          />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute>
-                <AdminLayout />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/*"
-            element={
-              <ProtectedRoute>
-                <AdminLayout />
-              </ProtectedRoute>
-            }
-          />
-
-          {/* Dynamic Redirects & Fallback Route */}
+          {/* Known legacy stone aliases and fallback route */}
           <Route
             path="*"
             element={
-              <DynamicRedirectOrHome />
+              <LegacyStoneRouteOrNotFound />
             }
           />
         </Routes>
@@ -237,13 +172,11 @@ function AppContent() {
       </main>
 
       {/* Universal Footer & Floating AI Concierge / WhatsApp (Public only) */}
-      {!isAdminRoute && (
-        <>
-          <Footer />
-          <Suspense fallback={null}><ChatBot /></Suspense>
-          <WhatsAppButton />
-        </>
-      )}
+      <>
+        <Footer />
+        <ChatBotLauncher />
+        <WhatsAppButton />
+      </>
 
       {/* Global Modals */}
       <Suspense fallback={null}>
@@ -269,12 +202,10 @@ function AppContent() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <SiteContentProvider>
-          <ScrollToTop />
-          <AppContent />
-        </SiteContentProvider>
-      </AuthProvider>
+      <SiteContentProvider>
+        <ScrollToTop />
+        <AppContent />
+      </SiteContentProvider>
     </BrowserRouter>
   );
 }

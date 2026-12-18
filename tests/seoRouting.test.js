@@ -38,17 +38,10 @@ test('verified legacy product URLs resolve to matching current categories', () =
   }
 });
 
-test('unmatched route decision maps known aliases and preserves CMS redirect precedence', () => {
+test('unmatched route decision maps known aliases and rejects unknown paths', () => {
   assert.deepEqual(resolveUnmatchedRoute('/granite-stone/'), {
     type: 'legacy-service',
     serviceSlug: 'granite-series'
-  });
-  assert.deepEqual(resolveUnmatchedRoute('/granite-stone/', [
-    { source_path: '/granite-stone/', target_url: '/contact' }
-  ]), {
-    type: 'cms-redirect',
-    targetUrl: '/contact',
-    external: false
   });
   assert.deepEqual(resolveUnmatchedRoute('/not-a-real-route'), { type: 'not-found' });
 });
@@ -63,21 +56,6 @@ test('unrelated numeric product-like URLs never resolve to stone content', () =>
     assert.deepEqual(resolveUnmatchedRoute(pathname), { type: 'not-found' });
     assert.equal(getRouteRobotsDirective(pathname), 'noindex, nofollow');
   }
-});
-
-test('CMS redirects reject script and protocol-relative targets', () => {
-  for (const targetUrl of ['javascript:alert(1)', '//attacker.example/path', 'data:text/html,spam']) {
-    assert.deepEqual(resolveUnmatchedRoute('/old-page', [
-      { source_path: '/old-page', target_url: targetUrl }
-    ]), { type: 'not-found' });
-  }
-  assert.deepEqual(resolveUnmatchedRoute('/old-page', [
-    { source_path: '/old-page', target_url: 'https://arpranindustries.com/contact' }
-  ]), {
-    type: 'cms-redirect',
-    targetUrl: 'https://arpranindustries.com/contact',
-    external: true
-  });
 });
 
 test('private routes stay noindex and public routes stay indexable', () => {

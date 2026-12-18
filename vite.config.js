@@ -103,15 +103,6 @@ function staticSeoHtmlPlugin() {
         const filename = route === '/' ? 'seo-pages/home.html' : `seo-pages/${route.slice(1).replaceAll('/', '-')}.html`;
         outputPath(filename, render(seo));
       }
-      const privateHtml = render({
-        title: 'Private Account Area | Arpran Industries',
-        description: 'Private account area for Arpran Industries customers.',
-        robots: 'noindex, nofollow', canonical: null,
-        ogTitle: 'Private Account Area | Arpran Industries',
-        ogDescription: 'Private account area for Arpran Industries customers.',
-        ogImage: `${PRODUCTION_ORIGIN}/logo.png`
-      });
-      outputPath('seo-pages/private.html', privateHtml);
     }
   };
 }
@@ -139,17 +130,7 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: true,
-    allowedHosts: true,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true
-      },
-      '/uploads': {
-        target: 'http://localhost:5000',
-        changeOrigin: true
-      }
-    }
+    allowedHosts: true
   }
 });
 
