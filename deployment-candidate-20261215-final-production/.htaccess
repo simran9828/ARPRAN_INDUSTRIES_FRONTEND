@@ -20,6 +20,9 @@ RewriteRule ^jp(?:/.*)?$ - [G,L,NC]
 RewriteRule ^shopping/077000845/?$ - [G,L,NC]
 RewriteRule ^products/858a9a2907094/?$ - [G,L,NC]
 
+# Retired admin and account portals are no longer part of the public website.
+RewriteRule ^(?:login|signup|dashboard|admin)(?:/.*)?$ - [G,L,NC]
+
 # Permanently move known public legacy stone URLs to their current category URLs.
 RewriteRule ^granite-stone/?$ /products/granite-series [R=301,L,NC]
 RewriteRule ^marble-exporter-from-india/?$ /products/marble-series [R=301,L,NC]
@@ -47,8 +50,11 @@ RewriteRule ^$ seo-pages/home.html [L]
 RewriteRule ^(?:about|products|blog|contact|international-exports)$ seo-pages/$0.html [L]
 RewriteRule ^products/(granite-series|rough-blocks|quartzite-series|sandstone-series|slate-stone|stone-veneer|limestone-series|marble-series|landscaping-and-furniture)$ seo-pages/products-$1.html [L]
 RewriteRule ^exports/(brazil|bulgaria|germany|italy|south-korea|latvia|lithuania|mongolia|hungary|poland|spain|thailand)$ seo-pages/exports-$1.html [L]
-RewriteRule ^(?:login|signup|dashboard)/?$ seo-pages/private.html [L]
-RewriteRule ^admin(?:/.*)?$ seo-pages/private.html [L]
+# Do not let unrelated or arbitrary paths become indexable SPA pages.
+# Keep only the real public stone/catalog and approved localized export routes.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule !^(?:$|(?:about|products(?:/(?:granite-series|rough-blocks|quartzite-series|sandstone-series|slate-stone|stone-veneer|limestone-series|marble-series|landscaping-and-furniture))?|blog|contact|international-exports|finishes|services(?:/(?:granite-series|rough-blocks|quartzite-series|sandstone-series|slate-stone|stone-veneer|limestone-series|marble-series|landscaping-and-furniture))?|exports/(?:australia|brazil|bulgaria|germany|italy|kenya|south-korea|latvia|lithuania|mauritius|mongolia|hungary|new-zealand|nigeria|poland|singapore|south-africa|spain|thailand))/?)$ - [G,L,NC]
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
